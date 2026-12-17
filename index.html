@@ -1,0 +1,172 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VEYRO | Official Store</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#080c12;color:#fff;font-family:Arial,sans-serif}
+header{padding:20px;display:flex;justify-content:space-between;
+align-items:center;border-bottom:1px solid #173443}
+.logo{font-size:27px;font-weight:900;letter-spacing:3px}
+.logo span{color:#00dfff}
+button{cursor:pointer}
+.cart{background:#00dfff;color:#001018;border:0;
+padding:11px 15px;border-radius:7px;font-weight:bold}
+.hero{text-align:center;padding:65px 18px 55px;
+background:radial-gradient(ellipse at center,#103347,#080c12 70%)}
+.hero small{color:#00dfff;letter-spacing:4px}
+.hero h1{font-size:42px;margin:18px 0}
+.hero p{color:#b7c5d0;line-height:1.6}
+.hero button{margin-top:25px;background:#00dfff;
+border:0;padding:14px 28px;border-radius:5px;font-weight:bold}
+section{padding:30px 16px}
+h2{font-size:22px;margin-bottom:20px}
+h2 span{color:#00dfff}
+.filters{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:22px}
+.filters button{padding:10px 14px;border:1px solid #176078;
+background:#101923;color:white;border-radius:20px}
+.filters button.active{background:#00dfff;color:#001018}
+.products{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.product{background:#111923;border:1px solid #1c3948;
+border-radius:10px;overflow:hidden}
+.picture{height:125px;background:linear-gradient(135deg,#102f42,#080d15);
+display:flex;align-items:center;justify-content:center;font-size:48px}
+.info{padding:13px}
+.info small{color:#00dfff}
+.info h3{font-size:15px;margin:8px 0}
+.price{color:#00dfff;font-weight:bold;margin:10px 0}
+.add{width:100%;padding:10px;background:#00dfff;
+border:0;border-radius:5px;font-weight:bold}
+.cartbox{background:#111923;padding:18px;border-radius:10px}
+.cartitem{display:flex;justify-content:space-between;
+gap:10px;padding:12px 0;border-bottom:1px solid #273642}
+.cartitem button{background:none;color:#00dfff;border:0}
+.checkout{width:100%;padding:14px;margin-top:16px;
+background:#00dfff;border:0;border-radius:6px;font-weight:bold}
+footer{text-align:center;padding:30px;color:#91a4b2;
+border-top:1px solid #173443;font-size:13px}
+footer strong{color:#00dfff}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">VEYRO<span>.</span></div>
+ <button class="cart" onclick="showCart()">
+ 🛒 CART (<span id="count">0</span>)
+ </button>
+</header>
+
+<div class="hero">
+ <small>WELCOME TO VEYRO</small>
+ <h1>BEYOND THE<br>ORDINARY.</h1>
+ <p>Jewellery. Fashion. Accessories.<br>
+ Your style, your identity.</p>
+ <button onclick="document.getElementById('shop').scrollIntoView()">
+ EXPLORE COLLECTION
+ </button>
+</div>
+
+<section id="shop">
+ <h2>EXPLORE <span>COLLECTIONS</span></h2>
+ <div class="filters">
+  <button class="active" onclick="filter('All',this)">All</button>
+  <button onclick="filter('For Him',this)">For Him</button>
+  <button onclick="filter('For Her',this)">For Her</button>
+  <button onclick="filter('Unisex',this)">Unisex</button>
+ </div>
+ <div class="products" id="products"></div>
+</section>
+
+<section id="cart">
+ <h2>YOUR <span>SHOPPING CART</span></h2>
+ <div class="cartbox">
+  <div id="cartitems">Your cart is empty.</div>
+  <h3 style="margin-top:18px">Total: ৳<span id="total">0</span></h3>
+  <button class="checkout" onclick="orderNow()">
+ ORDER VIA WHATSAPP
+  </button>
+ </div>
+</section>
+
+<footer>
+ <strong>VEYRO.</strong><br><br>
+ EVERY STYLE. EVERYONE.<br><br>
+ Follow us on Instagram: @veyro_0.bd<br>
+ © 2026 VEYRO. All rights reserved.
+</footer>
+
+<script>
+const products=[
+ {name:"Silver Chain",price:350,cat:"For Him",emoji:"⛓️"},
+ {name:"Classic Ring",price:250,cat:"Unisex",emoji:"💍"},
+ {name:"Fashion Bracelet",price:280,cat:"For Him",emoji:"📿"},
+ {name:"Elegant Earrings",price:300,cat:"For Her",emoji:"✨"},
+ {name:"Stylish Hair Clip",price:150,cat:"For Her",emoji:"🎀"},
+ {name:"Sunglasses",price:450,cat:"Unisex",emoji:"🕶️"}
+];
+let cart=[];
+let category="All";
+
+function display(){
+ const list=products.filter(p=>category==="All"||p.cat===category);
+ document.getElementById("products").innerHTML=list.map(p=>`
+ <div class="product">
+  <div class="picture">${p.emoji}</div>
+  <div class="info">
+   <small>${p.cat}</small>
+   <h3>${p.name}</h3>
+   <div class="price">৳${p.price}</div>
+   <button class="add" onclick="add('${p.name}')">ADD TO CART +</button>
+  </div>
+ </div>`).join("");
+}
+function filter(cat,btn){
+ category=cat;
+ document.querySelectorAll(".filters button").forEach(b=>b.classList.remove("active"));
+ btn.classList.add("active");
+ display();
+}
+function add(name){
+ const item=cart.find(p=>p.name===name);
+ if(item)item.qty++;
+ else cart.push({...products.find(p=>p.name===name),qty:1});
+ update();
+}
+function update(){
+ document.getElementById("count").textContent=cart.reduce((s,p)=>s+p.qty,0);
+ document.getElementById("total").textContent=cart.reduce((s,p)=>s+p.price*p.qty,0);
+ document.getElementById("cartitems").innerHTML=cart.length?
+ cart.map(p=>`<div class="cartitem">
+ <span>${p.name} × ${p.qty}</span>
+ <span>৳${p.price*p.qty}
+ <button onclick="removeItem('${p.name}')">✕</button></span>
+ </div>`).join(""):"Your cart is empty.";
+}
+function removeItem(name){
+ cart=cart.filter(p=>p.name!==name);
+ update();
+}
+function showCart(){
+ document.getElementById("cart").scrollIntoView({behavior:"smooth"});
+}
+function orderNow(){
+ if(!cart.length){alert("Your cart is empty!");return;}
+ const message="Hello VEYRO! I want to order:\n"+
+ cart.map(p=>p.name+" x "+p.qty+" = ৳"+p.price*p.qty).join("\n")+
+ "\nTotal: ৳"+cart.reduce((s,p)=>s+p.price*p.qty,0);
+ const phone="8801XXXXXXXXX";
+ if(phone.includes("X")){
+  alert("Add your WhatsApp business number in the code first.");
+  return;
+ }
+ window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(message),"_blank");
+}
+display();
+update();
+</script>
+</body>
+</html>
